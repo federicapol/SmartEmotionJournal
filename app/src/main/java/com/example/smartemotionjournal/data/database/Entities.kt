@@ -327,3 +327,60 @@ data class EntryEmotionCrossRef(
     val entryId: Long,
     val emotionId: Long
 )
+
+// Guided answers
+
+@Entity(
+    foreignKeys = [
+        ForeignKey(
+            entity = DiaryEntry::class,
+            parentColumns = ["id"],
+            childColumns = ["entryId"],
+            onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = GuidedQuestion::class,
+            parentColumns = ["questionId"],
+            childColumns = ["questionId"]
+        )
+    ],
+    indices = [
+        Index(value = ["entryId", "questionId"], unique = true),
+        Index("questionId")
+    ]
+)
+data class GuidedAnswer(
+    @PrimaryKey(autoGenerate = true)
+    val answerId: Long = 0,
+
+    @ColumnInfo
+    val entryId: Long,
+
+    @ColumnInfo
+    val questionId: Long,
+
+    @ColumnInfo
+    val textValue: String? = null
+)
+
+@Entity(
+    primaryKeys = ["answerId", "optionId"],
+    foreignKeys = [
+        ForeignKey(
+            entity = GuidedAnswer::class,
+            parentColumns = ["answerId"],
+            childColumns = ["answerId"],
+            onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = QuestionOption::class,
+            parentColumns = ["optionId"],
+            childColumns = ["optionId"]
+        )
+    ],
+    indices = [Index("optionId")]
+)
+data class AnswerOptionCrossRef(
+    val answerId: Long,
+    val optionId: Long
+)
