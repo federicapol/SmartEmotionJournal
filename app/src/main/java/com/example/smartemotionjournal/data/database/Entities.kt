@@ -259,3 +259,71 @@ data class DayRecord(
     @ColumnInfo
     val dayRating: Int
 )
+
+// Links between entries and tags, people, emotions
+
+@Entity(
+    primaryKeys = ["entryId", "tagId"],
+    foreignKeys = [
+        ForeignKey(
+            entity = DiaryEntry::class,
+            parentColumns = ["id"],
+            childColumns = ["entryId"],
+            onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = Tag::class,
+            parentColumns = ["tagId"],
+            childColumns = ["tagId"]
+        )
+    ],
+    indices = [Index("tagId")]
+)
+data class EntryTagCrossRef(
+    val entryId: Long,
+    val tagId: Long
+)
+
+@Entity(
+    primaryKeys = ["entryId", "personId"],
+    foreignKeys = [
+        ForeignKey(
+            entity = DiaryEntry::class,
+            parentColumns = ["id"],
+            childColumns = ["entryId"],
+            onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = Person::class,
+            parentColumns = ["personId"],
+            childColumns = ["personId"]
+        )
+    ],
+    indices = [Index("personId")]
+)
+data class EntryPersonCrossRef(
+    val entryId: Long,
+    val personId: Long
+)
+
+@Entity(
+    primaryKeys = ["entryId", "emotionId"],
+    foreignKeys = [
+        ForeignKey(
+            entity = DiaryEntry::class,
+            parentColumns = ["id"],
+            childColumns = ["entryId"],
+            onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = Emotion::class,
+            parentColumns = ["emotionId"],
+            childColumns = ["emotionId"]
+        )
+    ],
+    indices = [Index("emotionId")]
+)
+data class EntryEmotionCrossRef(
+    val entryId: Long,
+    val emotionId: Long
+)
