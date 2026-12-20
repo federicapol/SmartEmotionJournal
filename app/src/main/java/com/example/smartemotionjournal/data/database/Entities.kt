@@ -384,3 +384,14 @@ data class AnswerOptionCrossRef(
     val answerId: Long,
     val optionId: Long
 )
+
+// Gamification
+
+@Entity
+data class UnlockedBadge(
+    @PrimaryKey
+    val badgeId: String,
+
+    @ColumnInfo
+    val unlockedAt: Long
+)
