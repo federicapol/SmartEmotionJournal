@@ -2,10 +2,13 @@ package com.example.smartemotionjournal.data.database
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
 enum class EmotionGroup { POSITIVE, NEUTRAL, DIFFICULT }
+
+enum class QuestionType { TEXT, SINGLE_CHOICE, MULTI_CHOICE }
 
 // Tags, people, emotions
 
@@ -55,4 +58,96 @@ data class Emotion(
 
     @ColumnInfo
     val isHidden: Boolean = false
+)
+
+// Guided writing
+
+@Entity
+data class FormTemplate(
+    @PrimaryKey(autoGenerate = true)
+    val templateId: Long = 0,
+
+    @ColumnInfo
+    val name: String,
+
+    @ColumnInfo
+    val isArchived: Boolean = false
+)
+
+@Entity(
+    foreignKeys = [
+        ForeignKey(
+            entity = FormTemplate::class,
+            parentColumns = ["templateId"],
+            childColumns = ["templateId"]
+        )
+    ],
+    indices = [Index(value = ["templateId", "versionNumber"], unique = true)]
+)
+data class TemplateVersion(
+    @PrimaryKey(autoGenerate = true)
+    val versionId: Long = 0,
+
+    @ColumnInfo
+    val templateId: Long,
+
+    @ColumnInfo
+    val versionNumber: Int,
+
+    @ColumnInfo
+    val createdAt: Long
+)
+
+@Entity(
+    foreignKeys = [
+        ForeignKey(
+            entity = TemplateVersion::class,
+            parentColumns = ["versionId"],
+            childColumns = ["versionId"]
+        )
+    ],
+    indices = [Index("versionId")]
+)
+data class GuidedQuestion(
+    @PrimaryKey(autoGenerate = true)
+    val questionId: Long = 0,
+
+    @ColumnInfo
+    val versionId: Long,
+
+    @ColumnInfo
+    val type: QuestionType,
+
+    @ColumnInfo
+    val title: String,
+
+    @ColumnInfo
+    val prompt: String,
+
+    @ColumnInfo
+    val orderIndex: Int
+)
+
+@Entity(
+    foreignKeys = [
+        ForeignKey(
+            entity = GuidedQuestion::class,
+            parentColumns = ["questionId"],
+            childColumns = ["questionId"]
+        )
+    ],
+    indices = [Index("questionId")]
+)
+data class QuestionOption(
+    @PrimaryKey(autoGenerate = true)
+    val optionId: Long = 0,
+
+    @ColumnInfo
+    val questionId: Long,
+
+    @ColumnInfo
+    val label: String,
+
+    @ColumnInfo
+    val orderIndex: Int
 )
