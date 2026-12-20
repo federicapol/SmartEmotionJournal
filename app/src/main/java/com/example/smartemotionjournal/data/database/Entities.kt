@@ -6,6 +6,10 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
+enum class WeatherCondition { SUNNY, PARTLY_CLOUDY, RAINY, STORMY }
+
+enum class MediaType { PHOTO }
+
 enum class EmotionGroup { POSITIVE, NEUTRAL, DIFFICULT }
 
 enum class QuestionType { TEXT, SINGLE_CHOICE, MULTI_CHOICE }
@@ -150,4 +154,108 @@ data class QuestionOption(
 
     @ColumnInfo
     val orderIndex: Int
+)
+
+// Diary entries
+
+@Entity(
+    foreignKeys = [
+        ForeignKey(
+            entity = TemplateVersion::class,
+            parentColumns = ["versionId"],
+            childColumns = ["templateVersionId"]
+        )
+    ],
+    indices = [
+        Index("entryDate"),
+        Index("moodRating"),
+        Index("isFavorite"),
+        Index("templateVersionId")
+    ]
+)
+data class DiaryEntry(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+
+    @ColumnInfo
+    val entryDate: String,
+
+    @ColumnInfo
+    val createdAt: Long,
+
+    @ColumnInfo
+    val title: String,
+
+    @ColumnInfo
+    val content: String?,
+
+    @ColumnInfo
+    val templateVersionId: Long? = null,
+
+    @ColumnInfo
+    val wakeTime: String? = null,
+
+    @ColumnInfo
+    val sleepHours: Float? = null,
+
+    @ColumnInfo
+    val moodRating: Int? = null,
+
+    @ColumnInfo
+    val weatherTemp: Double? = null,
+
+    @ColumnInfo
+    val weatherCondition: WeatherCondition? = null,
+
+    @ColumnInfo
+    val stepCount: Int? = null,
+
+    @ColumnInfo
+    val latitude: Double? = null,
+
+    @ColumnInfo
+    val longitude: Double? = null,
+
+    @ColumnInfo
+    val locationName: String? = null,
+
+    @ColumnInfo
+    val isFavorite: Boolean = false
+)
+
+@Entity(
+    foreignKeys = [
+        ForeignKey(
+            entity = DiaryEntry::class,
+            parentColumns = ["id"],
+            childColumns = ["entryId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index("entryId")]
+)
+data class DiaryMedia(
+    @PrimaryKey(autoGenerate = true)
+    val mediaId: Long = 0,
+
+    @ColumnInfo
+    val entryId: Long,
+
+    @ColumnInfo
+    val type: MediaType = MediaType.PHOTO,
+
+    @ColumnInfo
+    val uri: String,
+
+    @ColumnInfo
+    val createdAt: Long
+)
+
+@Entity
+data class DayRecord(
+    @PrimaryKey
+    val date: String,
+
+    @ColumnInfo
+    val dayRating: Int
 )
