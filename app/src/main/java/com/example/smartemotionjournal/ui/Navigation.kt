@@ -1,9 +1,14 @@
 package com.example.smartemotionjournal.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.example.smartemotionjournal.ui.screens.archive.ArchiveScreen
+import com.example.smartemotionjournal.ui.screens.home.HomeScreen
+import com.example.smartemotionjournal.ui.screens.report.ReportScreen
+import com.example.smartemotionjournal.ui.screens.settings.SettingsScreen
 import kotlinx.serialization.Serializable
 
 sealed interface SmartEmotionJournalRoute {
@@ -21,19 +26,31 @@ sealed interface SmartEmotionJournalRoute {
 }
 
 @Composable
-fun SmartEmotionJournalNavGraph(navController: NavHostController) {
+fun SmartEmotionJournalNavGraph(
+    navController: NavHostController,
+    modifier: Modifier = Modifier
+) {
     NavHost(
         navController = navController,
-        startDestination = SmartEmotionJournalRoute.Home
+        startDestination = SmartEmotionJournalRoute.Home,
+        modifier = modifier
     ) {
         composable<SmartEmotionJournalRoute.Lock> { }
-        composable<SmartEmotionJournalRoute.Home> { }
-        composable<SmartEmotionJournalRoute.Archive> { }
+        composable<SmartEmotionJournalRoute.Home> {
+            HomeScreen(navController)
+        }
+        composable<SmartEmotionJournalRoute.Archive> {
+            ArchiveScreen(navController)
+        }
         composable<SmartEmotionJournalRoute.Editor> { }
         composable<SmartEmotionJournalRoute.Metadata> { }
         composable<SmartEmotionJournalRoute.DiaryDetails> { }
-        composable<SmartEmotionJournalRoute.Report> { }
-        composable<SmartEmotionJournalRoute.Settings> { }
+        composable<SmartEmotionJournalRoute.Report> {
+            ReportScreen(navController)
+        }
+        composable<SmartEmotionJournalRoute.Settings> {
+            SettingsScreen(navController)
+        }
         composable<SmartEmotionJournalRoute.Profile> { }
         composable<SmartEmotionJournalRoute.Questions> { }
         composable<SmartEmotionJournalRoute.MasterData> { }
