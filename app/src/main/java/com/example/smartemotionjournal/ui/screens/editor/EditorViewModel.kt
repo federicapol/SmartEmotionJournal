@@ -1,0 +1,54 @@
+package com.example.smartemotionjournal.ui.screens.editor
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.smartemotionjournal.data.database.DiaryEntry
+import com.example.smartemotionjournal.data.repositories.DiaryRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+
+data class EditorState(
+    val title: String = "",
+    val content: String = "",
+    val entryDate: String = LocalDate.now().toString(),
+    val isSaving: Boolean = false
+) {
+    val canSave get() = title.isNotBlank() && content.isNotBlank() && !isSaving
+
+    val hasUnsavedChanges get() = title.isNotBlank() || content.isNotBlank()
+
+    fun toDiaryEntry() = DiaryEntry(
+        entryDate = entryDate,
+        createdAt = System.currentTimeMillis(),
+        title = title.trim(),
+        content = content.trim()
+    )
+}
+
+data class EditorActions(
+    val setTitle: (String) -> Unit,
+    val setContent: (String) -> Unit,
+    val save: (onSaved: (Long) -> Unit) -> Unit
+)
+
+class EditorViewModel(repository: DiaryRepository) : ViewModel() {
+    private val _state = MutableStateFlow(EditorState())
+    val state = _state.asStateFlow()
+
+    val actions = EditorActions(
+        { title -> _state.update { it.copy(title = title) } },
+        { content -> _state.update { it.copy(content = content) } },
+        { onSaved ->
+            if (state.value.canSave) {
+                _state.update { it.copy(isSaving = true) }
+                viewModelScope.launch {
+                    val entryId = repository.saveEntry(state.value.toDiaryEntry())
+                    onSaved(entryId)
+                }
+            }
+        }
+    )
+}
