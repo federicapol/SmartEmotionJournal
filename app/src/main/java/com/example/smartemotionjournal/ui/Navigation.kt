@@ -1,15 +1,20 @@
 package com.example.smartemotionjournal.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.smartemotionjournal.ui.screens.archive.ArchiveScreen
+import com.example.smartemotionjournal.ui.screens.editor.EditorScreen
+import com.example.smartemotionjournal.ui.screens.editor.EditorViewModel
 import com.example.smartemotionjournal.ui.screens.home.HomeScreen
 import com.example.smartemotionjournal.ui.screens.report.ReportScreen
 import com.example.smartemotionjournal.ui.screens.settings.SettingsScreen
 import kotlinx.serialization.Serializable
+import org.koin.androidx.compose.koinViewModel
 
 sealed interface SmartEmotionJournalRoute {
     @Serializable data object Lock : SmartEmotionJournalRoute
@@ -42,7 +47,11 @@ fun SmartEmotionJournalNavGraph(
         composable<SmartEmotionJournalRoute.Archive> {
             ArchiveScreen(navController)
         }
-        composable<SmartEmotionJournalRoute.Editor> { }
+        composable<SmartEmotionJournalRoute.Editor> {
+            val editorVm = koinViewModel<EditorViewModel>()
+            val state by editorVm.state.collectAsStateWithLifecycle()
+            EditorScreen(state, editorVm.actions, navController)
+        }
         composable<SmartEmotionJournalRoute.Metadata> { }
         composable<SmartEmotionJournalRoute.DiaryDetails> { }
         composable<SmartEmotionJournalRoute.Report> {

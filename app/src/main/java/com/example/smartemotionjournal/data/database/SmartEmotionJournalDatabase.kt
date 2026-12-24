@@ -24,4 +24,6 @@ import androidx.room.RoomDatabase
     ],
     version = 1
 )
-abstract class SmartEmotionJournalDatabase : RoomDatabase()
+abstract class SmartEmotionJournalDatabase : RoomDatabase() {
+    abstract fun diaryDAO(): DiaryDAO
+}

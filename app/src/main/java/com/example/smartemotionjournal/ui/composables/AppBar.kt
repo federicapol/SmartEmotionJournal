@@ -18,7 +18,8 @@ import androidx.navigation.NavHostController
 fun AppBar(
     title: String,
     navController: NavHostController,
-    showBackButton: Boolean = true
+    showBackButton: Boolean = true,
+    onBackClick: () -> Unit = { navController.navigateUp() }
 ) {
     CenterAlignedTopAppBar(
         title = {
@@ -29,7 +30,7 @@ fun AppBar(
         },
         navigationIcon = {
             if (showBackButton && navController.previousBackStackEntry != null) {
-                IconButton(onClick = { navController.navigateUp() }) {
+                IconButton(onClick = onBackClick) {
                     Icon(
                         Icons.AutoMirrored.Outlined.ArrowBack,
                         "Indietro"
