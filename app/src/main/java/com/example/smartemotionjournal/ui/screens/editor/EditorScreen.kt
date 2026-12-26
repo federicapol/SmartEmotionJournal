@@ -67,7 +67,7 @@ fun EditorScreen(
             OutlinedTextField(
                 value = state.content,
                 onValueChange = actions.setContent,
-                label = { Text("Com'è andata oggi?") },
+                label = { Text("Com'è zandata oggi?") },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier
                     .fillMaxWidth()
