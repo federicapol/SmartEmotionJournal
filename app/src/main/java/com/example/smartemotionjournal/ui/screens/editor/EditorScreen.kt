@@ -6,6 +6,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -31,6 +32,7 @@ import com.example.smartemotionjournal.ui.SmartEmotionJournalRoute
 import com.example.smartemotionjournal.ui.composables.AppBar
 import com.example.smartemotionjournal.ui.composables.DateField
 import com.example.smartemotionjournal.ui.composables.PhotoRow
+import com.example.smartemotionjournal.utils.rememberCameraLauncher
 
 @Composable
 fun EditorScreen(
@@ -42,6 +44,7 @@ fun EditorScreen(
     val pickPhotos = rememberLauncherForActivityResult(
         ActivityResultContracts.PickMultipleVisualMedia()
     ) { uris -> actions.addPhotos(uris) }
+    val takePicture = rememberCameraLauncher { uri -> actions.addPhotos(listOf(uri)) }
 
     fun onBack() {
         if (state.hasUnsavedChanges) {
@@ -77,7 +80,7 @@ fun EditorScreen(
             OutlinedTextField(
                 value = state.content,
                 onValueChange = actions.setContent,
-                label = { Text("Com'è zandata oggi?") },
+                label = { Text("Com'è andata oggi?") },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -86,16 +89,20 @@ fun EditorScreen(
             if (state.photos.isNotEmpty()) {
                 PhotoRow(state.photos, actions.removePhoto)
             }
-            OutlinedButton(
-                onClick = {
-                    pickPhotos.launch(
-                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                    )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = takePicture) {
+                    Text("Scatta foto")
                 }
-            ) {
-                Text("Galleria")
+                OutlinedButton(
+                    onClick = {
+                        pickPhotos.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    }
+                ) {
+                    Text("Galleria")
+                }
             }
-
             Button(
                 onClick = {
                     actions.save { entryId ->
