@@ -1,6 +1,9 @@
 package com.example.smartemotionjournal.ui.screens.editor
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -26,6 +30,7 @@ import androidx.navigation.NavHostController
 import com.example.smartemotionjournal.ui.SmartEmotionJournalRoute
 import com.example.smartemotionjournal.ui.composables.AppBar
 import com.example.smartemotionjournal.ui.composables.DateField
+import com.example.smartemotionjournal.ui.composables.PhotoRow
 
 @Composable
 fun EditorScreen(
@@ -34,6 +39,9 @@ fun EditorScreen(
     navController: NavHostController
 ) {
     var showDiscardDialog by remember { mutableStateOf(false) }
+    val pickPhotos = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickMultipleVisualMedia()
+    ) { uris -> actions.addPhotos(uris) }
 
     fun onBack() {
         if (state.hasUnsavedChanges) {
@@ -75,6 +83,19 @@ fun EditorScreen(
                     .fillMaxWidth()
                     .weight(1f)
             )
+            if (state.photos.isNotEmpty()) {
+                PhotoRow(state.photos, actions.removePhoto)
+            }
+            OutlinedButton(
+                onClick = {
+                    pickPhotos.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                }
+            ) {
+                Text("Galleria")
+            }
+
             Button(
                 onClick = {
                     actions.save { entryId ->
@@ -109,4 +130,5 @@ fun EditorScreen(
             }
         )
     }
+
 }

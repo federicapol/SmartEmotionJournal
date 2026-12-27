@@ -1,5 +1,6 @@
 package com.example.smartemotionjournal.ui.screens.editor
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.smartemotionjournal.data.database.DiaryEntry
@@ -14,6 +15,7 @@ data class EditorState(
     val title: String = "",
     val content: String = "",
     val entryDate: String = LocalDate.now().toString(),
+    val photos: List<Uri> = emptyList(),
     val savedEntry: DiaryEntry? = null,
     val isSaving: Boolean = false
 ) {
@@ -22,7 +24,7 @@ data class EditorState(
     val hasUnsavedChanges
         get() = title.trim() != savedEntry?.title.orEmpty() ||
                 content.trim() != savedEntry?.content.orEmpty() ||
-                (savedEntry != null && entryDate != savedEntry.entryDate)
+                (savedEntry != null && entryDate != savedEntry.entryDate || photos.isNotEmpty())
     fun toDiaryEntry() = savedEntry?.copy(
         entryDate = entryDate,
         title = title.trim(),
@@ -39,6 +41,8 @@ data class EditorActions(
     val setTitle: (String) -> Unit,
     val setContent: (String) -> Unit,
     val setEntryDate: (String) -> Unit,
+    val addPhotos: (List<Uri>) -> Unit,
+    val removePhoto: (Uri) -> Unit,
     val save: (onSaved: (Long) -> Unit) -> Unit
 )
 
@@ -50,6 +54,8 @@ class EditorViewModel(repository: DiaryRepository) : ViewModel() {
         { title -> _state.update { it.copy(title = title) } },
         { content -> _state.update { it.copy(content = content) } },
         { entryDate -> _state.update { it.copy(entryDate = entryDate) } },
+        { uris -> _state.update { it.copy(photos = (it.photos + uris).distinct()) } },
+        { uri -> _state.update { it.copy(photos = it.photos - uri) } },
         { onSaved ->
             if (state.value.canSave) {
                 _state.update { it.copy(isSaving = true) }
