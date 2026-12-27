@@ -22,7 +22,7 @@ val appModule = module {
 
     // Repositories
 
-    single { DiaryRepository(get()) }
+    single { DiaryRepository(get(), get()) }
 
     // ViewModels
 

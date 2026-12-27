@@ -16,6 +16,7 @@ data class EditorState(
     val content: String = "",
     val entryDate: String = LocalDate.now().toString(),
     val photos: List<Uri> = emptyList(),
+    val savedPhotos: List<Uri> = emptyList(),
     val savedEntry: DiaryEntry? = null,
     val isSaving: Boolean = false
 ) {
@@ -24,7 +25,9 @@ data class EditorState(
     val hasUnsavedChanges
         get() = title.trim() != savedEntry?.title.orEmpty() ||
                 content.trim() != savedEntry?.content.orEmpty() ||
-                (savedEntry != null && entryDate != savedEntry.entryDate || photos.isNotEmpty())
+                (savedEntry != null && entryDate != savedEntry.entryDate) ||
+                photos != savedPhotos
+
     fun toDiaryEntry() = savedEntry?.copy(
         entryDate = entryDate,
         title = title.trim(),
@@ -62,9 +65,14 @@ class EditorViewModel(repository: DiaryRepository) : ViewModel() {
                 viewModelScope.launch {
                     val entry = state.value.toDiaryEntry()
                     val entryId = repository.saveEntry(entry)
+                    val photos = repository.savePhotos(entryId, state.value.photos)
                     _state.update {
-                        it.copy(savedEntry = entry.copy(id = entryId),
-                            isSaving = false)
+                        it.copy(
+                            savedEntry = entry.copy(id = entryId),
+                            photos = photos,
+                            savedPhotos = photos,
+                            isSaving = false
+                        )
                     }
                     onSaved(entryId)
                 }
