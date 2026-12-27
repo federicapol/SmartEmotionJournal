@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.smartemotionjournal.ui.SmartEmotionJournalRoute
 import com.example.smartemotionjournal.ui.composables.AppBar
+import com.example.smartemotionjournal.ui.composables.DateField
 
 @Composable
 fun EditorScreen(
@@ -55,6 +56,7 @@ fun EditorScreen(
                 .fillMaxSize()
                 .imePadding()
         ) {
+            DateField(state.entryDate, actions.setEntryDate)
             OutlinedTextField(
                 value = state.title,
                 onValueChange = actions.setTitle,
