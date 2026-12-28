@@ -1,0 +1,56 @@
+package com.example.smartemotionjournal.ui.screens.metadata
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
+import com.example.smartemotionjournal.ui.SmartEmotionJournalRoute
+import com.example.smartemotionjournal.ui.composables.AppBar
+import com.example.smartemotionjournal.ui.composables.MoodPicker
+import com.example.smartemotionjournal.ui.composables.RatingBar
+
+@Composable
+fun MetadataScreen(
+    state: MetadataState, actions: MetadataActions, navController: NavHostController
+) {
+    Scaffold(topBar = { AppBar("Dettagli diario", navController) }) { contentPadding ->
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .padding(contentPadding)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(12.dp)
+        ) {
+            Text("Umore", style = MaterialTheme.typography.titleMedium)
+            MoodPicker(state.mood, actions.setMood)
+
+            Text("Voto della giornata", style = MaterialTheme.typography.titleMedium)
+            RatingBar(state.dayRating, actions.setDayRating)
+
+            Button(
+                onClick = {
+                    actions.save { entryId ->
+                        // back go to home not to the editor
+                        navController.navigate(SmartEmotionJournalRoute.DiaryDetails(entryId)) {
+                            popUpTo<SmartEmotionJournalRoute.Home>()
+                        }
+                    }
+                }, enabled = state.canSave, modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Salva")
+            }
+        }
+    }
+}

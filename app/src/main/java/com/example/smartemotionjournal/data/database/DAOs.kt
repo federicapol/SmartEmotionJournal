@@ -8,7 +8,8 @@ import androidx.room.Upsert
 
 @Dao
 interface DiaryDAO {
-    // Returns the new id when it inserts, -1 when it updates an existing entry
+    // Editor
+    // new id when it inserts| -1 when update an existing entry
     @Upsert
     suspend fun upsertEntry(entry: DiaryEntry): Long
 
@@ -20,4 +21,14 @@ interface DiaryDAO {
 
     @Delete
     suspend fun deleteMedia(media: List<DiaryMedia>)
+
+    // Metadata
+    @Query("SELECT * FROM DiaryEntry WHERE id = :id")
+    suspend fun getEntry(id: Long): DiaryEntry?
+
+    @Query("SELECT * FROM DayRecord WHERE date = :date")
+    suspend fun getDayRecord(date: String): DayRecord?
+
+    @Upsert
+    suspend fun upsertDayRecord(record: DayRecord)
 }

@@ -2,6 +2,7 @@ package com.example.smartemotionjournal.data.repositories
 
 import android.content.Context
 import android.net.Uri
+import com.example.smartemotionjournal.data.database.DayRecord
 import com.example.smartemotionjournal.data.database.DiaryDAO
 import com.example.smartemotionjournal.data.database.DiaryEntry
 import com.example.smartemotionjournal.data.database.DiaryMedia
@@ -10,10 +11,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
-class DiaryRepository(
-    private val dao: DiaryDAO,
-    private val ctx: Context
-) {
+class DiaryRepository(private val dao: DiaryDAO, private val ctx: Context)
+{
     suspend fun saveEntry(entry: DiaryEntry): Long {
         val id = dao.upsertEntry(entry)
         return if (id == -1L) entry.id else id
@@ -41,4 +40,13 @@ class DiaryRepository(
 
             photos.map { copies[it] ?: it }
         }
+
+    suspend fun getEntry(id: Long) = dao.getEntry(id)
+
+    suspend fun getDayRating(date: String) = dao.getDayRecord(date)?.dayRating
+
+    suspend fun saveMetadata(entry: DiaryEntry, dayRating: Int) {
+        dao.upsertEntry(entry)
+        dao.upsertDayRecord(DayRecord(entry.entryDate, dayRating))
+    }
 }
