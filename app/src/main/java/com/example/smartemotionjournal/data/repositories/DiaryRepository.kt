@@ -5,7 +5,9 @@ import com.example.smartemotionjournal.data.database.DayRecord
 import com.example.smartemotionjournal.data.database.DiaryDAO
 import com.example.smartemotionjournal.data.database.DiaryEntry
 import com.example.smartemotionjournal.data.database.DiaryMedia
+import com.example.smartemotionjournal.data.database.EntryPersonCrossRef
 import com.example.smartemotionjournal.data.database.EntryTagCrossRef
+import com.example.smartemotionjournal.data.database.Person
 import com.example.smartemotionjournal.data.database.Tag
 import com.example.smartemotionjournal.utils.copyPhotoToFiles
 import kotlinx.coroutines.Dispatchers
@@ -48,9 +50,15 @@ class DiaryRepository(private val dao: DiaryDAO, private val ctx: Context)
 
     suspend fun getDayRating(date: String) = dao.getDayRecord(date)?.dayRating
 
-    suspend fun saveMetadata(entry: DiaryEntry, dayRating: Int, tags: List<String>) {
-        val refs = tags.map { EntryTagCrossRef(entry.id, getOrCreateTag(it)) }
-        dao.saveMetadata(entry, DayRecord(entry.entryDate, dayRating), refs)
+    suspend fun saveMetadata(
+        entry: DiaryEntry,
+        dayRating: Int,
+        tags: List<String>,
+        people: List<String>
+    ) {
+        val tagRefs = tags.map { EntryTagCrossRef(entry.id, getOrCreateTag(it)) }
+        val personRefs = people.map { EntryPersonCrossRef(entry.id, getOrCreatePerson(it)) }
+        dao.saveMetadata(entry, DayRecord(entry.entryDate, dayRating), tagRefs, personRefs)
     }
 
     fun getVisibleTags() = dao.getVisibleTags()
@@ -66,5 +74,20 @@ class DiaryRepository(private val dao: DiaryDAO, private val ctx: Context)
             dao.upsertTag(tag.copy(isHidden = false))
         }
         return tag.tagId
+    }
+
+    fun getVisiblePeople() = dao.getVisiblePeople()
+
+    suspend fun getEntryPeople(entryId: Long) = dao.getEntryPeople(entryId)
+
+    suspend fun getOrCreatePerson(name: String) : Long {
+        val pers = dao.getPersonByName(name)
+        if (pers == null) {
+            return dao.upsertPerson(Person(name = name))
+        }
+        if (pers.isHidden) {
+            dao.upsertPerson(pers.copy(isHidden = false))
+        }
+        return pers.personId
     }
 }

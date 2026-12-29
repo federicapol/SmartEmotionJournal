@@ -29,10 +29,12 @@ private const val MAX_SUGGESTIONS = 10
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun TagPicker(
-    tags: List<String>,
+fun ChipPicker(
+    selected: List<String>,
     // Most used first
-    availableTags: List<String>,
+    available: List<String>,
+    addLabel: String,
+    fieldLabel: String,
     onAdd: (String) -> Unit,
     onRemove: (String) -> Unit
 ) {
@@ -46,17 +48,17 @@ fun TagPicker(
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            tags.forEach { tag ->
+            selected.forEach { name ->
                 InputChip(
                     selected = true,
-                    onClick = { onRemove(tag) },
-                    label = { Text(tag) },
-                    trailingIcon = { Icon(Icons.Filled.Close, "Rimuovi $tag") }
+                    onClick = { onRemove(name) },
+                    label = { Text(name) },
+                    trailingIcon = { Icon(Icons.Filled.Close, "Rimuovi $name") }
                 )
             }
             AssistChip(
                 onClick = { isAdding = !isAdding },
-                label = { Text(if (isAdding) "Chiudi" else "+ Tag") }
+                label = { Text(if (isAdding) "Chiudi" else addLabel) }
             )
         }
 
@@ -64,7 +66,7 @@ fun TagPicker(
             OutlinedTextField(
                 value = text,
                 onValueChange = { text = it },
-                label = { Text("Cerca o crea un tag") },
+                label = { Text(fieldLabel) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { add(text) }),
@@ -72,15 +74,15 @@ fun TagPicker(
             )
 
             val query = text.trim()
-            val suggestions = availableTags
-                .filter { it !in tags && it.contains(query, ignoreCase = true) }
+            val suggestions = available
+                .filter { it !in selected && it.contains(query, ignoreCase = true) }
                 .take(MAX_SUGGESTIONS)
             val isNew = query.isNotEmpty() &&
-                (availableTags + tags).none { it.equals(query, ignoreCase = true) }
+                (available + selected).none { it.equals(query, ignoreCase = true) }
 
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                suggestions.forEach { tag ->
-                    SuggestionChip(onClick = { add(tag) }, label = { Text(tag) })
+                suggestions.forEach { name ->
+                    SuggestionChip(onClick = { add(name) }, label = { Text(name) })
                 }
                 if (isNew) {
                     AssistChip(onClick = { add(query) }, label = { Text("Crea \"$query\"") })

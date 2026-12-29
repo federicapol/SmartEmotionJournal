@@ -17,9 +17,9 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.smartemotionjournal.ui.SmartEmotionJournalRoute
 import com.example.smartemotionjournal.ui.composables.AppBar
+import com.example.smartemotionjournal.ui.composables.ChipPicker
 import com.example.smartemotionjournal.ui.composables.MoodPicker
 import com.example.smartemotionjournal.ui.composables.RatingBar
-import com.example.smartemotionjournal.ui.composables.TagPicker
 
 @Composable
 fun MetadataScreen(
@@ -44,7 +44,24 @@ fun MetadataScreen(
             RatingBar(state.dayRating, actions.setDayRating)
 
             Text("Tag", style = MaterialTheme.typography.titleMedium)
-            TagPicker(state.tags, state.availableTags, actions.addTag, actions.removeTag)
+            ChipPicker(
+                selected = state.tags,
+                available = state.availableTags,
+                addLabel = "+ Tag",
+                fieldLabel = "Cerca o crea un tag",
+                onAdd = actions.addTag,
+                onRemove = actions.removeTag
+            )
+
+            Text("Persone", style = MaterialTheme.typography.titleMedium)
+            ChipPicker(
+                selected = state.people,
+                available = state.availablePeople,
+                addLabel = "+ Persona",
+                fieldLabel = "Cerca o aggiungi una persona",
+                onAdd = actions.addPerson,
+                onRemove = actions.removePerson
+            )
 
             Button(
                 onClick = {

@@ -57,12 +57,37 @@ interface DiaryDAO {
     @Insert
     suspend fun insertEntryTags(refs: List<EntryTagCrossRef>)
 
+    // People
+    // Most used first
+    @Query(
+        "SELECT p.* FROM Person p LEFT JOIN EntryPersonCrossRef r ON r.personId = p.personId " +
+                "WHERE p.isHidden = 0 GROUP BY p.personId ORDER BY COUNT(r.entryId) DESC, p.name"
+    )
+    fun getVisiblePeople(): Flow<List<Person>>
+
+    @Query("SELECT p.* FROM Person p JOIN EntryPersonCrossRef r ON r.personId = p.personId WHERE r.entryId = :entryId ORDER BY p.name")
+    suspend fun getEntryPeople(entryId: Long): List<Person>
+
+    @Query("SELECT * FROM Person WHERE name = :name")
+    suspend fun getPersonByName(name: String): Person?
+
+    @Upsert
+    suspend fun upsertPerson(person: Person): Long
+
+    @Query("DELETE FROM EntryPersonCrossRef WHERE entryId = :entryId")
+    suspend fun deleteEntryPeople(entryId: Long)
+
+    @Insert
+    suspend fun insertEntryPeople(refs: List<EntryPersonCrossRef>)
+
     // All or nothing: a crash halfway must not lose the old tags
     @Transaction
-    suspend fun saveMetadata(entry: DiaryEntry, day: DayRecord, tags: List<EntryTagCrossRef>) {
+    suspend fun saveMetadata(entry: DiaryEntry, day: DayRecord, tags: List<EntryTagCrossRef>, pers: List<EntryPersonCrossRef>) {
         upsertEntry(entry)
         upsertDayRecord(day)
         deleteEntryTags(entry.id)
         insertEntryTags(tags)
+        deleteEntryPeople(entry.id)
+        insertEntryPeople(pers)
     }
 }
