@@ -1,15 +1,17 @@
 package com.example.smartemotionjournal.data.repositories
-
 import android.content.Context
 import android.net.Uri
 import com.example.smartemotionjournal.data.database.DayRecord
 import com.example.smartemotionjournal.data.database.DiaryDAO
 import com.example.smartemotionjournal.data.database.DiaryEntry
 import com.example.smartemotionjournal.data.database.DiaryMedia
+import com.example.smartemotionjournal.data.database.Tag
 import com.example.smartemotionjournal.utils.copyPhotoToFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+
+private const val DEFAULT_TAG_COLOR = "#6750A4"
 
 class DiaryRepository(private val dao: DiaryDAO, private val ctx: Context)
 {
@@ -48,5 +50,20 @@ class DiaryRepository(private val dao: DiaryDAO, private val ctx: Context)
     suspend fun saveMetadata(entry: DiaryEntry, dayRating: Int) {
         dao.upsertEntry(entry)
         dao.upsertDayRecord(DayRecord(entry.entryDate, dayRating))
+    }
+
+    fun getVisibleTags() = dao.getVisibleTags()
+
+    suspend fun getEntryTags(entryId: Long) = dao.getEntryTags(entryId)
+
+    suspend fun getOrCreateTag(name: String) : Long {
+        val tag = dao.getTagByName(name)
+        if (tag == null) {
+            return dao.upsertTag(Tag(0, name, DEFAULT_TAG_COLOR, false))
+        }
+        if (tag.isHidden) {
+            dao.upsertTag(tag.copy(isHidden = false))
+        }
+        return tag.tagId
     }
 }

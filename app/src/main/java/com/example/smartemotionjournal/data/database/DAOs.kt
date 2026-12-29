@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface DiaryDAO {
@@ -31,4 +32,21 @@ interface DiaryDAO {
 
     @Upsert
     suspend fun upsertDayRecord(record: DayRecord)
+
+    // Tags
+    // Most used first
+    @Query(
+        "SELECT t.* FROM Tag t LEFT JOIN EntryTagCrossRef r ON r.tagId = t.tagId " +
+            "WHERE t.isHidden = 0 GROUP BY t.tagId ORDER BY COUNT(r.entryId) DESC, t.name"
+    )
+    fun getVisibleTags(): Flow<List<Tag>>
+
+    @Query("SELECT t.* FROM Tag t JOIN EntryTagCrossRef r ON r.tagId = t.tagId WHERE r.entryId = :entryId ORDER BY t.name")
+    suspend fun getEntryTags(entryId: Long): List<Tag>
+
+    @Query("SELECT * FROM Tag WHERE name = :name")
+    suspend fun getTagByName(name: String): Tag?
+
+    @Upsert
+    suspend fun upsertTag(tag: Tag): Long
 }

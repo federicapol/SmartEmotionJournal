@@ -19,6 +19,7 @@ import com.example.smartemotionjournal.ui.SmartEmotionJournalRoute
 import com.example.smartemotionjournal.ui.composables.AppBar
 import com.example.smartemotionjournal.ui.composables.MoodPicker
 import com.example.smartemotionjournal.ui.composables.RatingBar
+import com.example.smartemotionjournal.ui.composables.TagPicker
 
 @Composable
 fun MetadataScreen(
@@ -36,8 +37,14 @@ fun MetadataScreen(
             Text("Umore", style = MaterialTheme.typography.titleMedium)
             MoodPicker(state.mood, actions.setMood)
 
-            Text("Voto della giornata", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Voto della giornata: ${state.dayRating ?: "-"}/10",
+                style = MaterialTheme.typography.titleMedium
+            )
             RatingBar(state.dayRating, actions.setDayRating)
+
+            Text("Tag", style = MaterialTheme.typography.titleMedium)
+            TagPicker(state.tags, state.availableTags, actions.addTag, actions.removeTag)
 
             Button(
                 onClick = {
