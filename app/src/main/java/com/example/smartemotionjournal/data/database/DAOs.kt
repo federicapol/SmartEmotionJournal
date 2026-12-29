@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
@@ -49,4 +50,19 @@ interface DiaryDAO {
 
     @Upsert
     suspend fun upsertTag(tag: Tag): Long
+
+    @Query("DELETE FROM EntryTagCrossRef WHERE entryId = :entryId")
+    suspend fun deleteEntryTags(entryId: Long)
+
+    @Insert
+    suspend fun insertEntryTags(refs: List<EntryTagCrossRef>)
+
+    // All or nothing: a crash halfway must not lose the old tags
+    @Transaction
+    suspend fun saveMetadata(entry: DiaryEntry, day: DayRecord, tags: List<EntryTagCrossRef>) {
+        upsertEntry(entry)
+        upsertDayRecord(day)
+        deleteEntryTags(entry.id)
+        insertEntryTags(tags)
+    }
 }

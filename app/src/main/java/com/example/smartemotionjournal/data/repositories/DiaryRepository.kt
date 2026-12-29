@@ -5,6 +5,7 @@ import com.example.smartemotionjournal.data.database.DayRecord
 import com.example.smartemotionjournal.data.database.DiaryDAO
 import com.example.smartemotionjournal.data.database.DiaryEntry
 import com.example.smartemotionjournal.data.database.DiaryMedia
+import com.example.smartemotionjournal.data.database.EntryTagCrossRef
 import com.example.smartemotionjournal.data.database.Tag
 import com.example.smartemotionjournal.utils.copyPhotoToFiles
 import kotlinx.coroutines.Dispatchers
@@ -47,9 +48,9 @@ class DiaryRepository(private val dao: DiaryDAO, private val ctx: Context)
 
     suspend fun getDayRating(date: String) = dao.getDayRecord(date)?.dayRating
 
-    suspend fun saveMetadata(entry: DiaryEntry, dayRating: Int) {
-        dao.upsertEntry(entry)
-        dao.upsertDayRecord(DayRecord(entry.entryDate, dayRating))
+    suspend fun saveMetadata(entry: DiaryEntry, dayRating: Int, tags: List<String>) {
+        val refs = tags.map { EntryTagCrossRef(entry.id, getOrCreateTag(it)) }
+        dao.saveMetadata(entry, DayRecord(entry.entryDate, dayRating), refs)
     }
 
     fun getVisibleTags() = dao.getVisibleTags()

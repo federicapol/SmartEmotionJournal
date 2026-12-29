@@ -71,7 +71,8 @@ class MetadataViewModel(entryId: Long, repository: DiaryRepository) : ViewModel(
                 viewModelScope.launch {
                     repository.saveMetadata(
                         current.entry.copy(moodRating = current.mood),
-                        current.dayRating
+                        current.dayRating,
+                        current.tags
                     )
                     _state.update { it.copy(isSaving = false) }
                     onSaved(entryId)
