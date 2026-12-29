@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
@@ -63,9 +65,10 @@ fun EditorScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier
                 .padding(contentPadding)
-                .padding(12.dp)
                 .fillMaxSize()
                 .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(12.dp)
         ) {
             DateField(state.entryDate, actions.setEntryDate)
             OutlinedTextField(
@@ -82,9 +85,8 @@ fun EditorScreen(
                 onValueChange = actions.setContent,
                 label = { Text("Com'è andata oggi?") },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
+                minLines = 10,
+                modifier = Modifier.fillMaxWidth()
             )
             if (state.photos.isNotEmpty()) {
                 PhotoRow(state.photos, actions.removePhoto)
