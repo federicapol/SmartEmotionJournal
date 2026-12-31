@@ -1,6 +1,7 @@
 package com.example.smartemotionjournal
 
 import androidx.room.Room
+import com.example.smartemotionjournal.data.LocationService
 import com.example.smartemotionjournal.data.database.SmartEmotionJournalDatabase
 import com.example.smartemotionjournal.data.repositories.DiaryRepository
 import com.example.smartemotionjournal.ui.screens.editor.EditorViewModel
@@ -20,6 +21,8 @@ val appModule = module {
     }
 
     single { get<SmartEmotionJournalDatabase>().diaryDAO() }
+
+    single { LocationService(get()) }
 
     // Repositories
 
