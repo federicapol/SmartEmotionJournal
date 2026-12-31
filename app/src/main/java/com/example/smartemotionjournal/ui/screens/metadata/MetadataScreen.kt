@@ -18,6 +18,7 @@ import androidx.navigation.NavHostController
 import com.example.smartemotionjournal.ui.SmartEmotionJournalRoute
 import com.example.smartemotionjournal.ui.composables.AppBar
 import com.example.smartemotionjournal.ui.composables.ChipPicker
+import com.example.smartemotionjournal.ui.composables.LocationPicker
 import com.example.smartemotionjournal.ui.composables.MoodPicker
 import com.example.smartemotionjournal.ui.composables.RatingBar
 
@@ -61,6 +62,15 @@ fun MetadataScreen(
                 fieldLabel = "Cerca o aggiungi una persona",
                 onAdd = actions.addPerson,
                 onRemove = actions.removePerson
+            )
+
+            Text("Luogo", style = MaterialTheme.typography.titleMedium)
+            LocationPicker(
+                name = state.locationName,
+                coordinates = state.coordinates,
+                isDetecting = state.isDetecting,
+                hasFailed = state.locationFailed,
+                onDetect = actions.detectLocation
             )
 
             Button(
